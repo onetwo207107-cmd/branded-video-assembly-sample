@@ -1,5 +1,7 @@
 # Branded Video Assembly — free sample
 
+![Branded Video Assembly Kit 15s demo](./bva-demo-15s.gif)
+
 A small, MIT-licensed slice of **[The Branded Video Assembly Kit](https://junsailab.gumroad.com/l/branded-video-assembly-kit)**: a safe-area
 checker for ASS subtitle overlays plus one brand preset and two example
 overlays (one that passes, one that fails).
