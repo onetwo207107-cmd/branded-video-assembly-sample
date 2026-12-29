@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "preset": "minimal-dark",
+  "description": "Tech reviews and documentary explainers — deep navy, amber accent, clean sans, outline captions.",
+  "brand": {
+    "name": "Northlight Studio",
+    "tagline": "Field notes for makers"
+  },
+  "colors": {
+    "primary": "#0E1726",
+    "accent": "#F5A524",
+    "text": "#FFFFFF",
+    "muted": "#9AA6B8",
+    "background": "#000000"
+  },
+  "fonts": {
+    "title": "Arial",
+    "body": "Arial",
+    "dir": ""
+  },
+  "watermark": {
+    "enabled": true,
+    "text": "NORTHLIGHT",
+    "position": "top-right",
+    "opacity": 0.72,
+    "font_size": 0,
+    "font_scale": 1.0,
+    "show_landscape": true,
+    "show_vertical": true
+  },
+  "lower_third": {
+    "enabled": true,
+    "name": "Episode 12 — The Assembly Line",
+    "role": "Northlight Studio",
+    "start": 0.8,
+    "duration": 3.5,
+    "font_size": 0,
+    "show_landscape": true,
+    "show_vertical": true
+  },
+  "intro": {
+    "mode": "card",
+    "duration": 1.6,
+    "title": null,
+    "subtitle": null,
+    "path": "assets/intro.mp4",
+    "trim": 0
+  },
+  "outro": {
+    "mode": "card",
+    "duration": 1.5,
+    "title": "Thanks for watching",
+    "subtitle": "New episodes every Thursday",
+    "path": "assets/outro.mp4",
+    "trim": 0
+  },
+  "captions": {
+    "enabled": false,
+    "path": "captions.srt",
+    "font_size": 52,
+    "vertical_font_size": 58,
+    "max_lines": 2,
+    "style": "outline",
+    "outline": 3.5
+  },
+  "safe_area": {
+    "platform": "all",
+    "gap_px": 24,
+    "overrides": {}
+  },
+  "audio": {
+    "normalize": true,
+    "target_lufs": -14.0,
+    "true_peak_db": -1.0,
+    "lra": 11.0
+  },
+  "output": {
+    "ratios": ["16:9", "9:16"],
+    "fps": 30,
+    "landscape": {"width": 1920, "height": 1080},
+    "vertical": {"width": 1080, "height": 1920},
+    "vertical_fill": "crop",
+    "crf": 20,
+    "preset": "medium",
+    "audio_bitrate": "192k"
+  },
+  "thumbnail": {
+    "enabled": true,
+    "at_seconds": null
+  },
+  "chapters": []
+}
