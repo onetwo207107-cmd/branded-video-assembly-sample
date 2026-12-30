@@ -33,6 +33,11 @@ python3 check_safe.py my.ass --zones my-zones.json  # override the UI margins
 `--platform` accepts `all` (default), `none`, a comma list such as
 `shorts,reels,tiktok`, or `youtube` for a 16:9 canvas.
 
+Exit codes: `0` = SAFE-PASS, `1` = SAFE-FAIL, `2` = **NOT CHECKED** — the
+file has no `Dialogue` events, none of its events produce a measurable box,
+or `--platform none` selects no platform. NOT CHECKED is never reported as
+a pass (`"status": "not_checked"`, `"pass": false`).
+
 ## The safe-area numbers
 
 A box must stay inside `[left, W − right] × [top, H − bottom]`. Exclusion
@@ -94,7 +99,7 @@ python3 bva.py assemble brand.json --input raw.mp4 --out out/
 - 16:9 + 9:16 renders (crop or pad) from one source
 - `validate`, `check-safe`, `assemble`, `batch` (CSV manifest) subcommands
 - 4 presets: `minimal-dark`, `warm-editorial`, `bold-vertical`, `studio-clean`
-- a 17-page field guide and a 180-check automated test suite
+- a 17-page field guide and a 193-check automated test suite
 
 Safe-area checking in this repo is the same logic that runs inside the kit's
 `assemble` step as part of its QC report.
