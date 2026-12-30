@@ -14,8 +14,10 @@ drawings) and flags anything that spills into the parts of a vertical
     python3 check_safe.py my.ass --platform all --json
     python3 check_safe.py my.ass --zones my-zones.json
 
-Exit code 0 = every box stays inside every requested safe area; 1 = at least
-one box is outside.
+Exit codes: 0 = SAFE-PASS (every box stays inside every requested safe area);
+1 = SAFE-FAIL (at least one box is outside); 2 = NOT CHECKED (the file has
+no Dialogue events or no measurable subtitle boxes, or no platform was
+selected with --platform none). NOT CHECKED is never reported as a pass.
 
 Only the Python 3 standard library is used. Widths are estimated from
 Helvetica/Arial advance widths with a safety margin, so the result is
@@ -292,9 +294,11 @@ def main(argv=None):
         sx, sy = W / float(p["base"][0]), H / float(p["base"][1])
         rects[n] = {k: int(round(p[k] * (sy if k in ("top", "bottom") else sx))) for k in ("top", "bottom", "left", "right")}
 
-    rows, worst = [], 0
+    rows, worst, checked_events = [], 0, 0
     for i, ev in enumerate(events):
         boxes = event_boxes(ev, styles, W, H)
+        if boxes:
+            checked_events += 1
         plain = re.sub(r"\{[^}]*\}", "", ev.get("text", "")).replace(r"\N", " ").strip()
         row = {"index": i + 1, "style": ev.get("style", ""), "start": ev.get("start", ""), "text": plain[:56], "overlaps": {}}
         for n in names:
@@ -311,9 +315,20 @@ def main(argv=None):
         rows.append(row)
 
     hits = sum(1 for r in rows if any(v["px"] > 0 for v in r["overlaps"].values()))
+    if not names:
+        status, message = "not_checked", "no platform selected (--platform none)"
+    elif checked_events == 0:
+        status = "not_checked"
+        message = ("no subtitle events found" if not rows else
+                   "no checkable subtitle events found (Dialogue events have no text or drawing boxes)")
+    elif hits:
+        status, message = "fail", "%d event(s) outside the safe area (worst %d px)" % (hits, worst)
+    else:
+        status, message = "pass", "0 overlaps across %d platform(s)" % len(names)
     result = {"ass": a.ass_file, "canvas": [W, H], "platforms": names, "zones": rects,
-              "events": len(rows), "events_checked": sum(1 for r in rows if r["overlaps"]),
-              "overlaps": hits, "worst_px": worst, "pass": hits == 0, "rows": rows}
+              "events": len(rows), "events_checked": checked_events,
+              "status": status, "checked": status != "not_checked", "message": message,
+              "overlaps": hits, "worst_px": worst, "pass": status == "pass", "rows": rows}
     if a.json:
         print(json.dumps(result, indent=2))
     else:
@@ -332,9 +347,15 @@ def main(argv=None):
                     ov = r["overlaps"].get(n, {})
                     if ov.get("px", 0) > 0:
                         print("        ↳ %s: %d px outside (%s), ~%d px² covered" % (n, ov["px"], "/".join(ov["edges"]), ov["area"]))
-        print(("SAFE-PASS — 0 overlaps across %d platform(s)" if hits == 0 else "SAFE-FAIL — %d event(s) outside the safe area (worst %d px)")
-              % ((len(names),) if hits == 0 else (hits, worst)))
-    return 0 if hits == 0 else 1
+        if status == "not_checked":
+            print("NOT CHECKED — %s" % message)
+        elif status == "pass":
+            print("SAFE-PASS — 0 overlaps across %d platform(s)" % len(names))
+        else:
+            print("SAFE-FAIL — %d event(s) outside the safe area (worst %d px)" % (hits, worst))
+    if status == "not_checked":
+        return 2
+    return 0 if status == "pass" else 1
 
 
 if __name__ == "__main__":
